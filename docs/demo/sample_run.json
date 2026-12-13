@@ -1,0 +1,72 @@
+{
+ "meta": {
+  "model": "llama3.2:3b",
+  "meeting_date": "2026-12-07",
+  "title": "Weekly product sync",
+  "recorded": "2026-12-13",
+  "integrations": "dry run",
+  "notes": "Nadia: Thanks for joining. Two things today: the customer dashboard launch and last week's failed nightly job.\nOmar: On the job, the root cause was a schema change upstream. I'll add a schema validation step to the nightly job by next Monday.\nNadia: Good. Can we also get alerted when it fails?\nChen: I'll set up a pager alert for job failures, but I'm out this week, so in two weeks.\nNadia: Fine. Now the launch. Where are we with the dashboard?\nRavi: Charts are done. I'll finish the export-to-CSV button by Thursday.\nFatima: Legal sent comments on the privacy notice. I'll update the privacy notice and get sign-off by the 20th.\nRavi: Should we add a dark theme before launch?\nNadia: Nice to have. Let's park it until after launch.\nOmar: I was going to write an incident report for the job failure.\nNadia: No need, I already sent one to leadership this morning.\nNadia: Decision: we launch on the 24th if the privacy notice is signed off. I'll send the launch announcement draft to marketing tomorrow.\nChen: One open question: who is on call during launch week?\nNadia: Not decided yet. Let's settle it at the next meeting.\n"
+ },
+ "result": {
+  "items": [
+   {
+    "task": "Finish the export-to-CSV button",
+    "owner": "Ravi",
+    "due": "2026-12-10",
+    "due_text": "Thursday"
+   },
+   {
+    "task": "Update the privacy notice and get sign-off",
+    "owner": "Fatima",
+    "due": "2026-12-20",
+    "due_text": "20th"
+   },
+   {
+    "task": "Set up a pager alert for job failures",
+    "owner": "Chen",
+    "due": "2026-12-21",
+    "due_text": "two weeks"
+   },
+   {
+    "task": "Write an incident report for the job failure",
+    "owner": "Omar",
+    "due": "2026-12-14",
+    "due_text": "next Monday"
+   }
+  ],
+  "tasks": [
+   {
+    "title": "Finish the export-to-CSV button",
+    "owner": "Ravi",
+    "due": "2026-12-10",
+    "status": "dry run"
+   },
+   {
+    "title": "Update the privacy notice and get sign-off",
+    "owner": "Fatima",
+    "due": "2026-12-20",
+    "status": "dry run"
+   },
+   {
+    "title": "Set up a pager alert for job failures",
+    "owner": "Chen",
+    "due": "2026-12-21",
+    "status": "dry run"
+   },
+   {
+    "title": "Write an incident report for the job failure",
+    "owner": "Omar",
+    "due": "2026-12-14",
+    "status": "dry run"
+   }
+  ],
+  "recap": "Next steps:\n\u2022 Finish the export-to-CSV button \u2014 Ravi\n\u2022 Update the privacy notice and get sign-off \u2014 Fatima\n\u2022 Set up a pager alert for job failures \u2014 Chen\n\u2022 Write an incident report for the job failure \u2014 Omar",
+  "slack": {
+   "status": "dry run",
+   "channel": "#general",
+   "text": "Next steps:\n\u2022 Finish the export-to-CSV button \u2014 Ravi\n\u2022 Update the privacy notice and get sign-off \u2014 Fatima\n\u2022 Set up a pager alert for job failures \u2014 Chen\n\u2022 Write an incident report for the job failure \u2014 Omar"
+  },
+  "summary": "## What was discussed\n* The customer dashboard launch is scheduled for the 24th, pending sign-off on the updated privacy notice.\n* The root cause of last week's failed nightly job was a schema change upstream, and a schema validation step will be added to the nightly job by next Monday.\n* A pager alert for job failures will be set up, with a planned implementation date in two weeks.\n* The export-to-CSV button will be finished by Thursday.\n* The privacy notice will be updated and signed off by the 20th.\n\n## Decisions\n* Launch the customer dashboard on the 24th, pending sign-off on the updated privacy notice.\n\n## Open questions\n* Who is on call during launch week?",
+  "warnings": []
+ }
+}

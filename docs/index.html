@@ -3,114 +3,217 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meeting Assistant Agent</title>
-<meta name="description" content="Meeting notes in; validated action items, Linear tasks, a Slack recap and a summary out. The model does the reading and writing, code does everything that has a right answer, and the difference is measured.">
+<title>Smart Meeting Assistant · S Harshni</title>
+<meta name="description" content="Meeting notes in; validated action items, Linear tasks, a Slack recap and a summary out. Includes a recorded demo run and a measured evaluation.">
+<meta property="og:title" content="Smart Meeting Assistant">
+<meta property="og:description" content="LLM extraction checked by code: owners, deadlines, tasks and a team recap from meeting notes.">
+<meta name="theme-color" content="#0b0b0b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg:#f7f8fb; --surface:#fff; --border:#e3e8f0; --text:#0f1b2d; --text-2:#4a5567; --muted:#7a8699;
-  --accent:#0f766e; --accent-2:#2563eb; --soft:color-mix(in srgb, var(--accent) 11%, transparent);
-  --shadow:0 1px 2px rgba(15,27,45,.04),0 8px 24px rgba(15,27,45,.06);
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg:#0a0f1a; --surface:#111827; --border:#1f2a3f; --text:#e8eef9; --text-2:#aab6ca; --muted:#7b889e;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg:#0a0f1a; --surface:#111827; --border:#1f2a3f; --text:#e8eef9; --text-2:#aab6ca; --muted:#7b889e;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme: dark;
-}
-* { box-sizing:border-box; margin:0; padding:0; }
-body { font-family:Inter,system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; -webkit-font-smoothing:antialiased; }
-a { color:inherit; text-decoration:none; }
-.wrap { max-width:1040px; margin:0 auto; padding:0 24px; }
-.hero { background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; padding:28px 0 64px; position:relative; overflow:hidden; }
-.hero::after { content:""; position:absolute; inset:0; opacity:.14; background-image:radial-gradient(#fff 1px,transparent 1px); background-size:18px 18px; pointer-events:none; }
-.top { display:flex; justify-content:space-between; align-items:center; position:relative; z-index:1; font-size:14px; }
-.top a { display:inline-flex; gap:6px; align-items:center; opacity:.9; }
-.top a:hover { opacity:1; }
-.kind { font-family:"JetBrains Mono",monospace; font-size:12px; letter-spacing:.06em; margin-top:48px; opacity:.9; position:relative; z-index:1; }
-h1 { font-family:"Space Grotesk",sans-serif; font-size:clamp(34px,5.5vw,56px); line-height:1.05; letter-spacing:-.02em; margin:10px 0 14px; position:relative; z-index:1; }
-.sub { font-size:18px; max-width:680px; opacity:.95; position:relative; z-index:1; }
-.btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:28px; position:relative; z-index:1; }
-.btn { display:inline-flex; gap:8px; align-items:center; padding:11px 18px; border-radius:10px; font-weight:600; font-size:14px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35); color:#fff; transition:transform .15s; }
-.btn.primary { background:#fff; color:#0f1b2d; border-color:#fff; }
-.btn:hover { transform:translateY(-2px); }
-.metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:-36px; position:relative; z-index:2; }
-.metric { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow); }
-.metric b { display:block; font-family:"Space Grotesk",sans-serif; font-size:28px; letter-spacing:-.02em; }
-.metric span { font-size:13px; color:var(--muted); }
-section { margin-top:64px; }
-h2 { font-family:"Space Grotesk",sans-serif; font-size:28px; letter-spacing:-.01em; margin-bottom:20px; }
-.overview { display:grid; grid-template-columns:1.3fr 1fr; gap:28px; }
-.overview p { color:var(--text-2); font-size:16.5px; margin-bottom:14px; }
-.card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px 24px; box-shadow:var(--shadow); }
-.card h3 { font-size:13px; font-family:"JetBrains Mono",monospace; color:var(--accent); text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px; }
-.card ul { list-style:none; display:grid; gap:8px; }
-.card li { padding-left:20px; position:relative; color:var(--text-2); font-size:15px; }
-.card li::before { content:"▹"; position:absolute; left:0; color:var(--accent); }
-.steps { list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
-.steps li { display:flex; gap:14px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px; box-shadow:var(--shadow); }
-.steps .n { font-family:"JetBrains Mono",monospace; color:var(--accent); font-size:13px; padding-top:3px; }
-.steps h3 { font-size:16px; margin-bottom:4px; }
-.steps p { font-size:14px; color:var(--text-2); }
-.gallery { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
-figure { background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); }
-figure.wide { grid-column:1/-1; }
-figure img { width:100%; display:block; background:#fff; }
-figcaption { padding:10px 14px; font-size:13.5px; color:var(--muted); border-top:1px solid var(--border); }
-.chips { display:flex; flex-wrap:wrap; gap:8px; }
-.chip { font-size:13.5px; padding:6px 12px; border-radius:8px; background:var(--soft); color:var(--accent); font-weight:500; }
-.note { margin-top:18px; font-size:14px; color:var(--muted); background:var(--surface); border:1px dashed var(--border); border-radius:12px; padding:14px 16px; }
-.note code { font-family:"JetBrains Mono",monospace; font-size:12.5px; }
-.arch { display:grid; gap:10px; }
-.layer { border-radius:12px; padding:14px 18px; border:1px solid var(--border); background:var(--surface); box-shadow:var(--shadow); }
-.layer b { font-family:"Space Grotesk",sans-serif; }
-.layer span { display:block; color:var(--text-2); font-size:14px; }
-.layer:nth-child(1) { border-left:4px solid var(--accent); }
-.layer:nth-child(2) { border-left:4px solid color-mix(in srgb,var(--accent) 70%,var(--accent-2)); }
-.layer:nth-child(3) { border-left:4px solid color-mix(in srgb,var(--accent) 35%,var(--accent-2)); }
-.layer:nth-child(4) { border-left:4px solid var(--accent-2); }
-footer { margin:72px 0 40px; text-align:center; color:var(--muted); font-size:13px; font-family:"JetBrains Mono",monospace; }
-@media (max-width:760px) {
-  .metrics { grid-template-columns:repeat(2,1fr); }
-  .overview, .gallery { grid-template-columns:1fr; }
-}
-@media (max-width:480px) { .wrap { padding:0 16px; } .metric b { font-size:22px; } }
+:root{ --bg:#0b1214;--surface:#111b1e;--surface-2:#16252a;--border:#21363b;--text:#e7f2f1;--text-2:#a5bcbb;--muted:#7f9897;--accent:#2dd4bf;--on-accent:#04201c;--accent-2:#fb923c;--radius:14px; color-scheme:dark; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,[role=tab]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--accent);color:var(--on-accent);padding:8px 12px;z-index:9}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;font-size:14px}
+nav a{color:var(--text-2);text-decoration:none}nav a:hover{color:var(--text)}
+.kicker{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:.04em;margin-top:56px}
+h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(34px,6vw,64px);line-height:1.04;letter-spacing:-.025em;margin:14px 0 18px}
+h1 span{color:var(--accent)}
+.sub{color:var(--text-2);font-size:18px;max-width:720px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 8px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:var(--radius);font:600 15px Inter,sans-serif;text-decoration:none;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:transform .15s,border-color .15s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(24px,3vw,32px);letter-spacing:-.015em;margin:80px 0 10px}
+.lead{color:var(--text-2);max-width:760px;margin-bottom:24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.demo{display:grid;grid-template-columns:1fr 1.3fr;gap:16px}
+.notes{font:13px/1.7 'JetBrains Mono',monospace;color:var(--text-2);white-space:pre-wrap;max-height:430px;overflow:auto}
+.badge{display:inline-block;font:600 11px 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--surface-2);color:var(--accent-2);border:1px solid var(--border)}
+.steps{list-style:none;margin:14px 0;display:grid;gap:6px;font-size:14px}
+.steps li{color:var(--muted);display:flex;gap:10px;align-items:center}
+.steps li::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--border)}
+.steps li.on{color:var(--text)}.steps li.on::before{background:var(--accent);border-color:var(--accent)}
+[role=tablist]{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--border);margin-top:8px}
+[role=tab]{background:none;border:0;border-bottom:2px solid transparent;color:var(--text-2);font:500 14px Inter,sans-serif;padding:10px 12px;cursor:pointer;min-height:44px}
+[role=tab][aria-selected=true]{color:var(--text);border-color:var(--accent)}
+[role=tabpanel]{padding-top:14px;font-size:14px;overflow-x:auto}
+[role=tab]{flex:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right;font-family:'JetBrains Mono',monospace}
+pre.out{white-space:pre-wrap;font:13px/1.65 'JetBrains Mono',monospace;color:var(--text-2);background:var(--surface-2);border-radius:var(--radius);padding:14px}
+.md h3{font-size:15px;margin:12px 0 4px}.md ul{padding-left:18px;color:var(--text-2)}
+.empty{color:var(--muted);padding:28px 0;text-align:center}
+.err{color:#fca5a5}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.bento .card h3{font-family:'Space Grotesk',sans-serif;font-size:17px;margin-bottom:6px}
+.bento .card p{color:var(--text-2);font-size:14px}
+.who{font:600 11px 'JetBrains Mono',monospace;color:var(--accent-2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.c3{grid-column:span 3}.c2{grid-column:span 2}
+.hl{color:var(--accent);font-weight:600}
+code{font-family:'JetBrains Mono',monospace;font-size:.92em}
+pre.cmd{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;overflow:auto;font:13px/1.7 'JetBrains Mono',monospace;color:var(--text-2)}
+footer{margin:96px 0 40px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.reveal{animation:up .45s ease both}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:860px){.demo{grid-template-columns:1fr}.c3,.c2{grid-column:span 6}}
+@media (max-width:520px){.tablewrap{overflow-x:auto}.tablewrap table{min-width:520px}}
 </style>
 </head>
 <body>
-<header class="hero">
-  <div class="wrap">
-    <div class="top">
-      <a href="https://s-harshni.github.io/S-Harshni/"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>S Harshni</a>
-      <a href="https://github.com/S-Harshni/Smart-Meeting-Assistant-Agent" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.4-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>Source</a>
-    </div>
-    <p class="kind">AI AGENTS · LLM EVALUATION</p>
-    <h1>Meeting Assistant Agent</h1>
-    <p class="sub">Meeting notes in; validated action items, Linear tasks, a Slack recap and a summary out. The model does the reading and writing, code does everything that has a right answer, and the difference is measured.</p>
-    <div class="btns"><a class="btn primary" href="https://github.com/S-Harshni/Smart-Meeting-Assistant-Agent" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.4-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>View source code</a></div>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<nav aria-label="Site">
+  <a href="https://s-harshni.github.io/S-Harshni/">&larr; S Harshni</a>
+  <a href="https://github.com/S-Harshni/Smart-Meeting-Assistant-Agent" rel="noopener">Source on GitHub</a>
+</nav>
+<main id="main">
+<header>
+  <p class="kicker">AGENT · AGNO · OLLAMA · LINEAR · SLACK</p>
+  <h1>Meeting notes in.<br><span>Checked action items</span> out.</h1>
+  <p class="sub">A language model reads the notes and writes the prose. Plain code checks every owner, turns spoken deadlines into dates, files the Linear tasks and posts the Slack recap. The split is measured on 18 labelled meetings.</p>
+  <div class="btns">
+    <a class="btn primary" href="#demo">See the recorded run</a>
+    <a class="btn" href="https://github.com/S-Harshni/Smart-Meeting-Assistant-Agent#run-it" rel="noopener">Run it locally</a>
   </div>
 </header>
-<main class="wrap">
-  <div class="metrics"><div class="metric"><b>85%</b><span>action-item F1 on 18 labelled meetings</span></div><div class="metric"><b>83–97%</b><span>deadlines right when a code tool does the dates</span></div><div class="metric"><b>34–48%</b><span>deadlines right when the model does the dates</span></div><div class="metric"><b>47</b><span>tests, run in CI</span></div></div>
-  <section>
-    <h2>Overview</h2>
-    <div class="overview">
-      <div><p>Follow-up work gets lost after meetings. This pipeline reads the notes, lists the action items as validated data, creates one Linear task per item, posts a recap to Slack and writes a summary.</p><p>The design rule: a language model is used only where judgement is needed. Dates, checking that an owner really appears in the notes, creating tasks and posting messages are done by code. An evaluation on 18 hand-labelled meetings (49 action items) with three open-source models shows what that buys.</p></div>
-      <div class="card"><h3>Highlights</h3><ul><li>Extractor returns JSON that is validated: empty tasks dropped, owners not in the notes removed, model-computed dates not trusted</li><li>A deterministic deadline tool turns phrases such as &quot;next Friday&quot; or &quot;the 20th&quot; into dates</li><li>Two Agno agents write the Slack recap and the summary in parallel, from the checked items</li><li>Linear and Slack are called by code, with a dry-run mode when no keys are given</li><li>Runs on local open-source models through Ollama, or any OpenAI-compatible API</li></ul></div>
+
+<section id="demo" aria-labelledby="demo-h">
+  <h2 id="demo-h">Replay a real run</h2>
+  <p class="lead">This is a recorded, unedited run of <b>llama3.2:3b</b> on the sample notes below. Nothing is called live from this page: GitHub Pages cannot host a model. Run the app locally to process your own notes.</p>
+  <div class="demo">
+    <div class="card">
+      <span class="badge">Input · sample_meeting.txt</span>
+      <p class="note" id="meta">Loading recording…</p>
+      <pre class="notes" id="notes" tabindex="0" aria-label="Sample meeting notes"></pre>
     </div>
-  </section>
-  <section><h2>How it works</h2><ol class="steps"><li><span class="n">01</span><div><h3>Extract</h3><p>A language model lists action items as JSON: task, owner and the deadline as it was said.</p></div></li><li><span class="n">02</span><div><h3>Validate and date</h3><p>Code checks every item against the notes and resolves each deadline phrase to a calendar date.</p></div></li><li><span class="n">03</span><div><h3>Write</h3><p>Two agents write the team recap and the summary at the same time.</p></div></li><li><span class="n">04</span><div><h3>Act</h3><p>Code creates the Linear tasks and posts the recap to Slack, or shows a dry run.</p></div></li></ol></section>
-  
-  <section><h2>Results</h2><div class="gallery"><figure class="wide"><a href="assets/result.jpg" target="_blank"><img src="assets/result.jpg" alt="The app after processing the sample notes with a local model (dry run)" loading="lazy"></a><figcaption>The app after processing the sample notes with a local model (dry run)</figcaption></figure><figure class="wide"><a href="assets/app.jpg" target="_blank"><img src="assets/app.jpg" alt="Notes, meeting date and optional integrations" loading="lazy"></a><figcaption>Notes, meeting date and optional integrations</figcaption></figure></div></section>
-  <section><h2>Tech stack</h2><div class="chips"><span class="chip">Python</span><span class="chip">Agno</span><span class="chip">Llama 3.2</span><span class="chip">Gemma 2</span><span class="chip">Qwen 2.5</span><span class="chip">Ollama</span><span class="chip">Linear API</span><span class="chip">Slack API</span><span class="chip">Streamlit</span><span class="chip">pytest</span></div><p class="note">The app needs a language model to run, so this page shows how it works and what was measured; clone the repository to try it locally with Ollama.</p></section>
+    <div class="card" aria-live="polite">
+      <span class="badge">Recorded output · not live</span>
+      <ol class="steps" id="steps">
+        <li>Extract action items (LLM, JSON)</li>
+        <li>Validate owners and resolve deadlines (code)</li>
+        <li>Write recap and summary (two agents, in parallel)</li>
+        <li>Create tasks and post recap (code, dry run)</li>
+      </ol>
+      <button class="btn primary" id="play" type="button">Replay the run</button>
+      <div id="out"><p class="empty">Press <b>Replay the run</b> to step through the recorded output.</p></div>
+    </div>
+  </div>
+  <p class="note">Unedited output from a 3-billion-parameter model. It reports Omar's incident report, which the meeting cancelled, and misses the schema-validation step and the launch announcement. Mistakes like these are what the evaluation below counts.</p>
+</section>
+
+<section aria-labelledby="how-h">
+  <h2 id="how-h">Who does what</h2>
+  <p class="lead">The model handles judgement. Anything with a right answer is code you can test.</p>
+  <div class="bento">
+    <div class="card c3"><p class="who">Language model</p><h3>Extract</h3><p>Lists action items as JSON: the task, the owner and the deadline in the speaker's own words.</p></div>
+    <div class="card c3"><p class="who">Code · actions.py</p><h3>Validate and resolve</h3><p>Rejects malformed replies, drops owners who never spoke, and turns "next Friday" into a date from the meeting date.</p></div>
+    <div class="card c2"><p class="who">Two Agno agents</p><h3>Write</h3><p>A Slack recap and a summary, written in parallel from the checked items only.</p></div>
+    <div class="card c2"><p class="who">Code · integrations.py</p><h3>Linear</h3><p>One issue per item, assigned when a workspace member's name matches. Dry run without a key.</p></div>
+    <div class="card c2"><p class="who">Code · integrations.py</p><h3>Slack</h3><p>Posts the recap with the Web API. Errors are reported; they never discard the other results.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="eval-h">
+  <h2 id="eval-h">Measured, not claimed</h2>
+  <p class="lead">18 hand-labelled meetings, 49 action items, three local 2 to 3B models. Each ran twice: once computing dates itself, once handing the phrase to the date tool. Figures come from <a href="https://github.com/S-Harshni/Smart-Meeting-Assistant-Agent/blob/main/evaluation/results.json">evaluation/results.json</a>.</p>
+  <div class="card tablewrap">
+  <table>
+    <caption class="note" style="caption-side:bottom;text-align:left">Short meetings written for this project: read this as a comparison of set-ups, not a benchmark.</caption>
+    <thead><tr><th scope="col">Model</th><th scope="col" class="num">Item F1</th><th scope="col" class="num">Right owner</th><th scope="col" class="num">Deadline, model does date</th><th scope="col" class="num">Deadline, tool does date</th></tr></thead>
+    <tbody>
+      <tr><td>llama3.2:3b</td><td class="num">82.3%</td><td class="num">100%</td><td class="num">48.3%</td><td class="num hl">97.0%</td></tr>
+      <tr><td>gemma2:2b</td><td class="num">85.2%</td><td class="num">100%</td><td class="num">44.7%</td><td class="num hl">82.5%</td></tr>
+      <tr><td>qwen2.5:3b</td><td class="num">77.8%</td><td class="num">100%</td><td class="num">34.2%</td><td class="num hl">93.8%</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="run-h">
+  <h2 id="run-h">Run it with your own notes</h2>
+  <p class="lead">Works with a local Ollama model, OpenAI, Nebius or any OpenAI-compatible endpoint. Without keys, pick <b>Demo</b> in the sidebar or leave Linear and Slack empty for a dry run.</p>
+<pre class="cmd">git clone https://github.com/S-Harshni/Smart-Meeting-Assistant-Agent.git
+pip install -r requirements.txt
+cp .env.example .env          # optional keys
+streamlit run app.py</pre>
+</section>
 </main>
-<footer>S Harshni · <a href="https://github.com/S-Harshni/Smart-Meeting-Assistant-Agent">source on GitHub</a></footer>
+<footer><span>S Harshni</span><a href="https://github.com/S-Harshni/Smart-Meeting-Assistant-Agent" rel="noopener">source on GitHub</a></footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let run = null;
+
+function md(text) {           // tiny renderer for the summary's "## heading" and "* bullet" lines
+  let html = "", open = false;
+  for (const line of text.split("\n")) {
+    const b = line.match(/^\s*[*-]\s+(.*)/);
+    if (b) { if (!open) { html += "<ul>"; open = true; } html += `<li>${esc(b[1])}</li>`; continue; }
+    if (open) { html += "</ul>"; open = false; }
+    const h = line.match(/^#+\s+(.*)/);
+    if (h) html += `<h3>${esc(h[1])}</h3>`; else if (line.trim()) html += `<p>${esc(line)}</p>`;
+  }
+  return html + (open ? "</ul>" : "");
+}
+
+const panels = {
+  "Action items": r => `<table><thead><tr><th scope="col">Task</th><th scope="col">Owner</th><th scope="col">Said</th><th scope="col">Due</th></tr></thead><tbody>${
+    r.items.map(i => `<tr><td>${esc(i.task)}</td><td>${esc(i.owner || "unassigned")}</td><td>${esc(i.due_text || "none")}</td><td><code>${esc(i.due || "none")}</code></td></tr>`).join("")}</tbody></table>`,
+  "Linear tasks": r => `<table><thead><tr><th scope="col">Issue</th><th scope="col">Owner</th><th scope="col">Status</th></tr></thead><tbody>${
+    r.tasks.map(t => `<tr><td>${esc(t.title)}</td><td>${esc(t.owner || "")}</td><td><span class="badge">${esc(t.status)}</span></td></tr>`).join("")}</tbody></table>`,
+  "Slack recap": r => `<p class="note">Channel ${esc(r.slack.channel)} · ${esc(r.slack.status)}</p><pre class="out">${esc(r.recap)}</pre>`,
+  "Summary": r => `<div class="md">${md(r.summary)}</div>`,
+};
+
+function show(name) {
+  document.querySelectorAll("[role=tab]").forEach(t => { const on = t.textContent === name; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
+  $("panel").innerHTML = panels[name](run.result);
+}
+
+function render() {
+  const names = Object.keys(panels);
+  $("out").innerHTML = `<div role="tablist" aria-label="Recorded output">${names.map(n => `<button role="tab" type="button" aria-controls="panel">${n}</button>`).join("")}</div><div role="tabpanel" id="panel" class="reveal" tabindex="0"></div>`;
+  const tabs = [...document.querySelectorAll("[role=tab]")];
+  tabs.forEach((t, i) => {
+    t.onclick = () => show(t.textContent);
+    t.onkeydown = e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n.textContent); } };
+  });
+  show(names[0]);
+}
+
+$("play").onclick = async () => {
+  if (!run) return;
+  $("play").disabled = true;
+  $("out").innerHTML = "";
+  const steps = [...$("steps").children];
+  steps.forEach(s => s.classList.remove("on"));
+  for (const s of steps) { s.classList.add("on"); if (!reduced) await new Promise(r => setTimeout(r, 450)); }
+  render();
+  $("play").disabled = false;
+  $("play").textContent = "Replay again";
+};
+
+fetch("demo/sample_run.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
+  run = data;
+  $("notes").textContent = data.meta.notes;
+  $("meta").textContent = `Model ${data.meta.model} · meeting date ${data.meta.meeting_date} · recorded ${data.meta.recorded} · integrations: ${data.meta.integrations}`;
+}).catch(e => {
+  $("meta").innerHTML = `<span class="err">Could not load the recording (${esc(e.message)}).</span>`;
+  $("play").disabled = true;
+});
+</script>
 </body>
 </html>

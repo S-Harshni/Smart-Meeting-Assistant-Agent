@@ -90,3 +90,34 @@ def test_pipeline_end_to_end_with_a_scripted_model(monkeypatch):
     assert [t["status"] for t in result.tasks] == ["dry run", "dry run"]
     assert result.warnings == ["Slack: channel_not_found"] and result.slack == {}             # tasks survive a Slack failure
     assert len(steps) == 3
+
+
+def test_demo_recording_is_a_complete_dry_run_result():
+    pipeline = pytest.importorskip("pipeline")
+    meta, result = pipeline.load_demo()
+    assert meta["model"] and meta["integrations"] == "dry run"
+    assert meta["notes"] == (pipeline.DEMO_FILE.parents[1] / "sample_meeting.txt").read_text()
+    assert result.items and result.recap and result.summary
+    assert all(t["status"] == "dry run" for t in result.tasks) and result.slack["status"] == "dry run"
+    # every recorded owner appears in the notes and every date parses, as the validator guarantees for live runs
+    for item in result.items:
+        assert item.owner in meta["notes"]
+        assert item.due is None or dt.date.fromisoformat(item.due)
+
+
+def test_result_round_trips_through_a_dict():
+    pipeline = pytest.importorskip("pipeline")
+    _, result = pipeline.load_demo()
+    assert pipeline.Result.from_dict(result.to_dict()) == result
+
+
+def test_every_provider_preset_is_complete():
+    pipeline = pytest.importorskip("pipeline")
+    for name, preset in pipeline.PROVIDERS.items():
+        assert {"base_url", "model", "needs_key", "env_key"} <= preset.keys(), name
+        assert not preset["needs_key"] or preset["env_key"], name
+
+
+def test_project_page_serves_the_same_recording():
+    root = Path(__file__).parents[1]
+    assert (root / "docs/demo/sample_run.json").read_bytes() == (root / "demo/sample_run.json").read_bytes()
